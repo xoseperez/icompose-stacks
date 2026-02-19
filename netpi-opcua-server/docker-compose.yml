@@ -1,0 +1,41 @@
+# ---------------------------------------------------------------------------
+# ICOMPOSE CONFIGURATION
+# ---------------------------------------------------------------------------
+
+x-icompose:
+  name: OPC UA server
+  group: Industrial IoT
+  description: OPC UA server
+  fields:
+    - name: WEB_PORT
+      advanced: True
+      description: Port for the web interface
+      default: 8080  
+    - name: OPCUA_PORT
+      advanced: True
+      description: Port for the OPC UA interface
+      default: 4840  
+  success: |
+    You can now visit the UI at http://{{IP}}:{{WEB_PORT}}.
+    
+# ---------------------------------------------------------------------------
+# SERVICES
+# ---------------------------------------------------------------------------
+
+services:
+
+ netpi-opcua-server:
+   image: hilschernetpi/netpi-opcua-server:latest
+   restart: always
+   ports:
+     - ${WEB_PORT:-8080}:8080
+     - ${OPCUA_PORT:-4840}:4840
+   volumes:
+     - certs:/certs
+
+# ---------------------------------------------------------------------------
+# PERSISTENT VOLUMES
+# ---------------------------------------------------------------------------
+
+volumes:
+    certs:

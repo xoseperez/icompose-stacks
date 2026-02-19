@@ -1,0 +1,36 @@
+# ---------------------------------------------------------------------------
+# ICOMPOSE CONFIGURATION
+# ---------------------------------------------------------------------------
+
+x-icompose:
+  name: Dockge
+  group: Docker
+  description: Docker stacks management WebUI
+  fields:
+    - name: PORT
+      advanced: True
+      description: Port for the web interface
+      default: 5001
+  success: You can now visit the Dockge web UI at http://{{IP}}:{{PORT}}.
+
+# ---------------------------------------------------------------------------
+# SERVICES
+# ---------------------------------------------------------------------------
+
+services:
+  
+  dockge:
+    image: louislam/dockge:1
+    restart: unless-stopped
+    ports:
+      - ${PORT:-5001}:5001
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - dockge-data:/app/data
+      - dockge-stacks:/opt/stacks
+    environment:
+      - DOCKGE_STACKS_DIR=/opt/stacks
+
+volumes:
+  dockge-data:
+  dockge-stacks:

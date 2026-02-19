@@ -1,0 +1,38 @@
+# ---------------------------------------------------------------------------
+# ICOMPOSE CONFIGURATION
+# ---------------------------------------------------------------------------
+
+x-icompose:
+  name: Rapid Scada
+  group: Industrial IoT
+  description: Industrial automation platform
+  fields:
+    - name: WEB_PORT
+      advanced: True
+      description: Port for the web interface
+      default: 8080    
+    - name: TZ
+      advanced: True
+      description: Service time zone
+      default: "Europe/London"
+  success: |
+    You can now visit the Rapid Scada web UI at https://{{IP}}:{{WEB_PORT}}.
+    Default user is `admin` and password `12345`.
+
+# ---------------------------------------------------------------------------
+# SERVICES
+# ---------------------------------------------------------------------------
+
+services:
+  
+  rapidscada:
+    build:
+      context: https://github.com/kkcloudy/RapidScada.git
+      dockerfile: Dockerfile
+    ports:
+      - ${WEB_PORT:-8080}:80
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ:-Europe/London}
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-100}

@@ -1,0 +1,52 @@
+# ---------------------------------------------------------------------------
+# ICOMPOSE CONFIGURATION
+# ---------------------------------------------------------------------------
+
+x-icompose:
+  name: ThingsBoard
+  group: IoT
+  description: IoT Platform
+  fields:
+    - name: WEB_PORT
+      advanced: True
+      description: Port for the web interface
+      default: 8080
+    - name: MQTT_PORT
+      advanced: True
+      description: Port for the MQTT broker
+      default: 1883
+    - name: RPC_PORT
+      advanced: True
+      description: Port for the Edge RPC
+      default: 7070
+    - name: UDP_PORTS
+      advanced: True
+      description: COAP and LwM2M UDP ports
+      default: 5683-5688
+  success: |
+    You can now visit the ThingsBoard web UI at http://{{IP}}:{{WEB_PORT}} (it might take a few seconds to be ready).
+    Default user is `tenant@thingsboard.org` and password `tenant`.
+
+# ---------------------------------------------------------------------------
+# SERVICES
+# ---------------------------------------------------------------------------
+
+services:
+  
+  thingsboard:
+    image: "thingsboard/tb-postgres"
+    ports:
+      - ${WEB_PORT:-8080}:9090
+      - ${MQTT_PORT:-1883}:1883
+      - ${RPC_PORT:-7070}:7070
+      - ${UDP_PORTS:-5683-5688}:5683-5688/udp
+    restart: unless-stopped
+    environment:
+      TB_QUEUE_TYPE: in-memory
+    volumes:
+      - thinsgboard-data:/data
+      - thinsgboard-logs:/var/log/thingsboard
+
+volumes:
+  thinsgboard-data:
+  thinsgboard-logs:

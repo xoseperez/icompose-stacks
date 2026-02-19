@@ -1,0 +1,69 @@
+# ---------------------------------------------------------------------------
+# ICOMPOSE CONFIGURATION
+# ---------------------------------------------------------------------------
+
+x-icompose:
+  name: AWS IoT GreenGrass
+  group: IoT
+  description: Edge runtime and cloud service
+  fields:
+    - name: PROVISION
+      advanced: False
+      description: Provision the device
+      options: ["True", "False"]
+      default: "False"
+    - name: AWS_ACCESS_KEY_ID
+      advanced: False
+      description: AWS Access Key ID
+    - name: AWS_SECRET_ACCESS_KEY
+      advanced: False
+      description: AWS Secret Access Key
+    - name: AWS_SESSION_TOKEN
+      advanced: False
+      description: AWS Session Token
+    - name: THING_NAME
+      advanced: False
+      description: Thing Name
+      default: "MyGreengrassCore"
+    - name: THING_GROUP_NAME
+      advanced: False
+      description: Thing Group Name
+      default: "MyGreengrassCoreGroup"
+    - name: TES_ROLE_ALIAS_NAME
+      advanced: False
+      description: Role Alias Name
+      default: "GreengrassCoreTokenExchangeRoleAlias"
+    - name: AWS_REGION
+      advanced: True
+      description: AWS Region
+      default: "us-east-1"
+    - name: TZ
+      advanced: True
+      description: Service time zone
+      default: "Europe/London"
+
+# ---------------------------------------------------------------------------
+# SERVICES
+# ---------------------------------------------------------------------------
+
+services:
+
+  aws-iot-greengrass:
+    init: true
+    build: 
+      context: https://github.com/aws-greengrass/aws-greengrass-docker.git
+      dockerfile: Dockerfile
+    environment:
+      - TZ=${TZ:-Europe/London}
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-100}
+      - PROVISION=${PROVISION:-true}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_SESSION_TOKEN=${AWS_SESSION_TOKEN}
+      - GGC_ROOT_PATH=${GGC_ROOT_PATH:-/greengrass/v2}
+      - AWS_REGION=${AWS_REGION:-us-east-1}
+      - THING_NAME=${THING_NAME:-MyGreengrassCore}
+      - THING_GROUP_NAME=${THING_GROUP_NAME:-MyGreengrassCoreGroup}
+      - TES_ROLE_ALIAS_NAME=${TES_ROLE_ALIAS_NAME:-GreengrassCoreTokenExchangeRoleAlias}
+      - COMPONENT_DEFAULT_USER=${COMPONENT_DEFAULT_USER:-ggc_user:ggc_group}

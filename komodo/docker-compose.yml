@@ -1,0 +1,119 @@
+# ---------------------------------------------------------------------------
+# ICOMPOSE CONFIGURATION
+# ---------------------------------------------------------------------------
+
+x-icompose:
+  name: Komodo
+  group: Docker
+  description: Docker management WebUI
+  fields:
+    - name: COMPOSE_KOMODO_IMAGE_TAG
+      hidden: True
+      description: Komodo version
+      default: latest
+    - name: KOMODO_ADMIN_PASSWORD
+      advanced: True
+      description: Komodo password for admin
+      default: changeme
+    - name: KOMODO_PORT
+      advanced: True
+      description: Port for the web interface
+      default: 9120
+    - name: TZ
+      advanced: True
+      description: Service time zone
+      default: "Europe/London"
+    - name: KOMODO_HOST
+      description: Subdomain or IP:PORT for your Komodo instance
+      advanced: True
+      default: "http://{{IP}}:{{KOMODO_PORT}}"
+    - name: KOMODO_PASSKEY
+      hidden: True
+      default: "{{RANDOM16}}"
+    - name: KOMODO_WEBHOOK_SECRET
+      hidden: True
+      default: "{{RANDOM16}}"
+    - name: KOMODO_JWT_SECRET
+      hidden: True
+      default: "{{RANDOM16}}"
+    - name: KOMODO_DB_PASSWORD
+      hidden: True
+      default: "{{RANDOM16}}"
+  success: You can now visit the Komodo web UI at http://{{IP}}:{{KOMODO_PORT}}.
+
+# ---------------------------------------------------------------------------
+# SERVICES
+# ---------------------------------------------------------------------------
+
+services:
+  
+  mongo:
+    image: mongo
+    labels:
+      komodo.skip: # Prevent Komodo from stopping with StopAllContainers
+    command: --quiet --wiredTigerCacheSizeGB 0.25
+    restart: unless-stopped
+    # ports:
+    #   - 27017:27017
+    volumes:
+      - mongo-data:/data/db
+      - mongo-config:/data/configdb
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: komodo
+      MONGO_INITDB_ROOT_PASSWORD: ${KOMODO_DB_PASSWORD}
+  
+  core:
+    image: ghcr.io/moghtech/komodo-core:${COMPOSE_KOMODO_IMAGE_TAG:-latest}
+    labels:
+      komodo.skip: # Prevent Komodo from stopping with StopAllContainers
+    restart: unless-stopped
+    depends_on:
+      - mongo
+    ports:
+      - ${KOMODO_PORT:-9120}:9120
+    environment:
+      KOMODO_DATABASE_ADDRESS: mongo:27017
+      KOMODO_DATABASE_USERNAME: komodo
+      KOMODO_DATABASE_PASSWORD: ${KOMODO_DB_PASSWORD}
+      KOMODO_HOST: http://{{IP}}:{{KOMODO_PORT}}
+      KOMODO_TITLE: Komodo
+      KOMODO_FIRST_SERVER: https://periphery:8120
+      KOMODO_INIT_ADMIN_USERNAME: admin 
+      KOMODO_INIT_ADMIN_PASSWORD: ${KOMODO_ADMIN_PASSWORD}
+      KOMODO_DISABLE_CONFIRM_DIALOG: true
+      KOMODO_MONITORING_INTERVAL: "15-sec"
+      KOMODO_RESOURCE_POLL_INTERVAL: "5-min"
+      KOMODO_PASSKEY: ${KOMODO_PASSKEY:-a_random_passkey}
+      KOMODO_WEBHOOK_SECRET: ${KOMODO_WEBHOOK_SECRET:-a_random_secret}
+      KOMODO_JWT_SECRET: ${KOMODO_JWT_SECRET:-a_random_jwt_secret}
+      KOMODO_LOCAL_AUTH: true
+      KOMODO_DISABLE_USER_REGISTRATION: false
+      KOMODO_ENABLE_NEW_USERS: false
+      KOMODO_DISABLE_NON_ADMIN_CREATE: false
+      KOMODO_TRANSPARENT_MODE: false
+      KOMODO_JWT_TTL: "1-day"
+    volumes:
+      - backups:/backups
+
+  ## Deploy Periphery container using this block
+  periphery:
+    image: ghcr.io/moghtech/komodo-periphery:${COMPOSE_KOMODO_IMAGE_TAG:-latest}
+    labels:
+      komodo.skip: # Prevent Komodo from stopping with StopAllContainers
+    restart: unless-stopped
+    environment:
+      PERIPHERY_PASSKEYS: ${KOMODO_PASSKEY:-a_random_passkey}
+      PERIPHERY_SSL_ENABLED: true
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /proc:/proc
+      - ${PERIPHERY_ROOT_DIRECTORY:-/etc/komodo}:${PERIPHERY_ROOT_DIRECTORY:-/etc/komodo}
+
+# ---------------------------------------------------------------------------
+# VOLUMES
+# ---------------------------------------------------------------------------
+
+volumes:
+  mongo-data:
+  mongo-config:
+  backups:

@@ -1,0 +1,35 @@
+# ---------------------------------------------------------------------------
+# ICOMPOSE CONFIGURATION
+# ---------------------------------------------------------------------------
+
+x-icompose:
+  name: Tago Core
+  group: IoT
+  description: IoT platform for edge computing
+  fields:
+    - name: WEB_PORT
+      advanced: True
+      description: Port for the web interface
+      default: 8888    
+    - name: TZ
+      advanced: True
+      description: Service time zone
+      default: "Europe/London"
+  success: |
+    You can now visit the UI at http://{{IP}}:{{WEB_PORT}}.
+
+# ---------------------------------------------------------------------------
+# SERVICES
+# ---------------------------------------------------------------------------
+
+services:
+
+    tagocore:
+        image: tagoio/tagocore:latest
+        ports:
+          - ${WEB_PORT:-8888}:8888
+        restart: unless-stopped
+        environment:
+          - TZ=${TZ:-Europe/London}
+          - PUID=${PUID:-1000}
+          - PGID=${PGID:-100}

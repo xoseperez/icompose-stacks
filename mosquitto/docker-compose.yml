@@ -1,0 +1,48 @@
+# ---------------------------------------------------------------------------
+# ICOMPOSE CONFIGURATION
+# ---------------------------------------------------------------------------
+
+x-icompose:
+  name: Mosquitto
+  group: IoT
+  description: MQTT broker
+  fields:
+    - name: MQTT_PORT
+      advanced: True
+      description: MQTT port (unsecure)
+      default: 1883
+    - name: WS_PORT
+      advanced: True
+      description: WebSocket port
+      default: 9001
+    - name: TZ
+      advanced: True
+      description: Service time zone
+      default: "Europe/London"
+  success: MQTT broker ready on {{IP}}:{{MQTT_PORT}} (unsecure).
+
+# ---------------------------------------------------------------------------
+# SERVICES
+# ---------------------------------------------------------------------------
+
+services:
+  
+  mqtt:
+    image: eclipse-mosquitto:2.0
+    restart: unless-stopped
+    volumes:
+      - mosquitto-data:/mosquitto
+    ports:
+      - ${MQTT_PORT:-1883}:1883
+      - ${WS_PORT:-9001}:9001
+    environment:
+      - TZ=${TZ:-Europe/London}
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-100}
+
+# ---------------------------------------------------------------------------
+# PERSISTENT STORAGE
+# ---------------------------------------------------------------------------
+
+volumes:
+  mosquitto-data:
